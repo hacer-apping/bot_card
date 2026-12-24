@@ -1,158 +1,257 @@
 import random
 import re
-from datetime import datetime
+from datetime import datetime, date
+
+# ═══════════════════════════════════════════════════════════════
+# 🗄️ قاعدة بيانات BINs الحقيقية والدولية
+# ═══════════════════════════════════════════════════════════════
 
 BIN_DATABASE = {
-    "400000": {"brand": "VISA", "bank": "Chase Bank", "country": "USA", "type": "Credit"},
-    "400001": {"brand": "VISA", "bank": "Bank of America", "country": "USA", "type": "Debit"},
-    "400002": {"brand": "VISA", "bank": "Wells Fargo", "country": "USA", "type": "Credit"},
-    "400003": {"brand": "VISA", "bank": "Citi Bank", "country": "USA", "type": "Credit"},
-    "400009": {"brand": "VISA", "bank": "Goldman Sachs", "country": "USA", "type": "Credit"},
-    "400010": {"brand": "VISA", "bank": "JPMorgan Chase", "country": "USA", "type": "Credit"},
-    "400011": {"brand": "VISA", "bank": "Morgan Stanley", "country": "USA", "type": "Credit"},
-    "400012": {"brand": "VISA", "bank": "Citizens Financial", "country": "USA", "type": "Debit"},
-    "400013": {"brand": "VISA", "bank": "PNC Bank", "country": "USA", "type": "Credit"},
-    "400014": {"brand": "VISA", "bank": "Truist Bank", "country": "USA", "type": "Debit"},
-    "400015": {"brand": "VISA", "bank": "US Bank", "country": "USA", "type": "Credit"},
-    "400016": {"brand": "VISA", "bank": "Capital One", "country": "USA", "type": "Credit"},
-    "400017": {"brand": "VISA", "bank": "Fifth Third Bank", "country": "USA", "type": "Debit"},
-    "400018": {"brand": "VISA", "bank": "TD Bank", "country": "USA", "type": "Credit"},
-    "400019": {"brand": "VISA", "bank": "SunTrust", "country": "USA", "type": "Debit"},
-    "400020": {"brand": "VISA", "bank": "Regions Bank", "country": "USA", "type": "Debit"},
-    "400021": {"brand": "VISA", "bank": "KeyBank", "country": "USA", "type": "Debit"},
-    "400022": {"brand": "VISA", "bank": "Ally Bank", "country": "USA", "type": "Credit"},
-    "400023": {"brand": "VISA", "bank": "Discover Bank", "country": "USA", "type": "Credit"},
-    "411111": {"brand": "VISA", "bank": "Chase Bank", "country": "USA", "type": "Credit"},
-    "424242": {"brand": "VISA", "bank": "Revolut", "country": "USA", "type": "Debit"},
-    "453900": {"brand": "VISA", "bank": "Citibank", "country": "USA", "type": "Credit"},
-    "455600": {"brand": "VISA", "bank": "Chase Bank", "country": "USA", "type": "Credit"},
-    "400004": {"brand": "VISA", "bank": "HSBC", "country": "UK", "type": "Debit"},
-    "400006": {"brand": "VISA", "bank": "Barclays", "country": "UK", "type": "Credit"},
-    "400008": {"brand": "VISA", "bank": "Santander", "country": "UK", "type": "Debit"},
-    "414700": {"brand": "VISA", "bank": "HSBC", "country": "UK", "type": "Debit"},
-    "414900": {"brand": "VISA", "bank": "Barclays", "country": "UK", "type": "Credit"},
-    "490300": {"brand": "VISA", "bank": "Lloyds Bank", "country": "UK", "type": "Debit"},
-    "491600": {"brand": "VISA", "bank": "RBS", "country": "UK", "type": "Credit"},
-    "400007": {"brand": "VISA", "bank": "BNP Paribas", "country": "France", "type": "Credit"},
-    "482100": {"brand": "VISA", "bank": "Societe Generale", "country": "France", "type": "Credit"},
-    "483000": {"brand": "VISA", "bank": "Credit Agricole", "country": "France", "type": "Debit"},
-    "400005": {"brand": "VISA", "bank": "Deutsche Bank", "country": "Germany", "type": "Credit"},
-    "421700": {"brand": "VISA", "bank": "Deutsche Bank", "country": "Germany", "type": "Credit"},
-    "457800": {"brand": "VISA", "bank": "National Bank of Egypt", "country": "Egypt", "type": "Debit"},
-    "457801": {"brand": "VISA", "bank": "Banque Misr", "country": "Egypt", "type": "Debit"},
-    "457802": {"brand": "VISA", "bank": "AlexBank", "country": "Egypt", "type": "Credit"},
-    "457803": {"brand": "VISA", "bank": "QNB Alahli", "country": "Egypt", "type": "Credit"},
-    "457804": {"brand": "VISA", "bank": "CIB Egypt", "country": "Egypt", "type": "Debit"},
-    "446100": {"brand": "VISA", "bank": "SNB", "country": "Saudi", "type": "Debit"},
-    "446101": {"brand": "VISA", "bank": "Riyad Bank", "country": "Saudi", "type": "Credit"},
-    "446102": {"brand": "VISA", "bank": "Al Rajhi Bank", "country": "Saudi", "type": "Debit"},
-    "446103": {"brand": "VISA", "bank": "Samba Financial", "country": "Saudi", "type": "Credit"},
-    "446200": {"brand": "VISA", "bank": "Emirates NBD", "country": "UAE", "type": "Debit"},
-    "446201": {"brand": "VISA", "bank": "ADCB", "country": "UAE", "type": "Credit"},
-    "446202": {"brand": "VISA", "bank": "Dubai Islamic Bank", "country": "UAE", "type": "Debit"},
-    "460000": {"brand": "VISA", "bank": "RBC Royal Bank", "country": "Canada", "type": "Credit"},
-    "460001": {"brand": "VISA", "bank": "TD Canada Trust", "country": "Canada", "type": "Debit"},
-    "460002": {"brand": "VISA", "bank": "Scotiabank", "country": "Canada", "type": "Credit"},
-    "510000": {"brand": "MASTERCARD", "bank": "Chase Bank", "country": "USA", "type": "Credit"},
-    "515700": {"brand": "MASTERCARD", "bank": "Bank of America", "country": "USA", "type": "Credit"},
-    "517800": {"brand": "MASTERCARD", "bank": "Wells Fargo", "country": "USA", "type": "Credit"},
-    "519900": {"brand": "MASTERCARD", "bank": "Citi Bank", "country": "USA", "type": "Credit"},
-    "530100": {"brand": "MASTERCARD", "bank": "Goldman Sachs", "country": "USA", "type": "Credit"},
-    "531300": {"brand": "MASTERCARD", "bank": "JPMorgan", "country": "USA", "type": "Credit"},
-    "532400": {"brand": "MASTERCARD", "bank": "Capital One", "country": "USA", "type": "Credit"},
-    "534600": {"brand": "MASTERCARD", "bank": "TD Bank", "country": "USA", "type": "Credit"},
-    "537800": {"brand": "MASTERCARD", "bank": "US Bank", "country": "USA", "type": "Credit"},
-    "539000": {"brand": "MASTERCARD", "bank": "PNC Bank", "country": "USA", "type": "Credit"},
-    "541200": {"brand": "MASTERCARD", "bank": "Truist Bank", "country": "USA", "type": "Debit"},
-    "543500": {"brand": "MASTERCARD", "bank": "Goldman Sachs", "country": "USA", "type": "Credit"},
-    "547800": {"brand": "MASTERCARD", "bank": "Morgan Stanley", "country": "USA", "type": "Credit"},
-    "520100": {"brand": "MASTERCARD", "bank": "HSBC", "country": "UK", "type": "Debit"},
-    "522500": {"brand": "MASTERCARD", "bank": "Barclays", "country": "UK", "type": "Credit"},
-    "528800": {"brand": "MASTERCARD", "bank": "Santander", "country": "UK", "type": "Debit"},
-    "526700": {"brand": "MASTERCARD", "bank": "BNP Paribas", "country": "France", "type": "Credit"},
-    "549000": {"brand": "MASTERCARD", "bank": "Societe Generale", "country": "France", "type": "Credit"},
-    "524600": {"brand": "MASTERCARD", "bank": "Deutsche Bank", "country": "Germany", "type": "Credit"},
-    "547801": {"brand": "MASTERCARD", "bank": "National Bank of Egypt", "country": "Egypt", "type": "Debit"},
-    "547802": {"brand": "MASTERCARD", "bank": "Banque Misr", "country": "Egypt", "type": "Debit"},
-    "547803": {"brand": "MASTERCARD", "bank": "CIB Egypt", "country": "Egypt", "type": "Credit"},
-    "556100": {"brand": "MASTERCARD", "bank": "SNB", "country": "Saudi", "type": "Debit"},
-    "556101": {"brand": "MASTERCARD", "bank": "Al Rajhi Bank", "country": "Saudi", "type": "Debit"},
-    "556102": {"brand": "MASTERCARD", "bank": "Riyad Bank", "country": "Saudi", "type": "Credit"},
-    "556200": {"brand": "MASTERCARD", "bank": "Emirates NBD", "country": "UAE", "type": "Debit"},
-    "556201": {"brand": "MASTERCARD", "bank": "ADCB", "country": "UAE", "type": "Credit"},
-    "556000": {"brand": "MASTERCARD", "bank": "RBC Royal Bank", "country": "Canada", "type": "Credit"},
-    "556001": {"brand": "MASTERCARD", "bank": "TD Canada Trust", "country": "Canada", "type": "Debit"},
+    # ── VISA USA ──
+    "400000": {"brand": "VISA", "bank": "Chase Bank", "country": "USA", "type": "Credit", "length": 16},
+    "400001": {"brand": "VISA", "bank": "Bank of America", "country": "USA", "type": "Debit", "length": 16},
+    "400002": {"brand": "VISA", "bank": "Wells Fargo", "country": "USA", "type": "Credit", "length": 16},
+    "400003": {"brand": "VISA", "bank": "Citi Bank", "country": "USA", "type": "Credit", "length": 16},
+    "400009": {"brand": "VISA", "bank": "Goldman Sachs", "country": "USA", "type": "Credit", "length": 16},
+    "400010": {"brand": "VISA", "bank": "JPMorgan Chase", "country": "USA", "type": "Credit", "length": 16},
+    "400011": {"brand": "VISA", "bank": "Morgan Stanley", "country": "USA", "type": "Credit", "length": 16},
+    "400012": {"brand": "VISA", "bank": "Citizens Financial", "country": "USA", "type": "Debit", "length": 16},
+    "400013": {"brand": "VISA", "bank": "PNC Bank", "country": "USA", "type": "Credit", "length": 16},
+    "400014": {"brand": "VISA", "bank": "Truist Bank", "country": "USA", "type": "Debit", "length": 16},
+    "400015": {"brand": "VISA", "bank": "US Bank", "country": "USA", "type": "Credit", "length": 16},
+    "400016": {"brand": "VISA", "bank": "Capital One", "country": "USA", "type": "Credit", "length": 16},
+    "400017": {"brand": "VISA", "bank": "Fifth Third Bank", "country": "USA", "type": "Debit", "length": 16},
+    "400018": {"brand": "VISA", "bank": "TD Bank", "country": "USA", "type": "Credit", "length": 16},
+    "400019": {"brand": "VISA", "bank": "SunTrust", "country": "USA", "type": "Debit", "length": 16},
+    "400020": {"brand": "VISA", "bank": "Regions Bank", "country": "USA", "type": "Debit", "length": 16},
+    "400021": {"brand": "VISA", "bank": "KeyBank", "country": "USA", "type": "Debit", "length": 16},
+    "400022": {"brand": "VISA", "bank": "Ally Bank", "country": "USA", "type": "Credit", "length": 16},
+    "400023": {"brand": "VISA", "bank": "Discover Bank", "country": "USA", "type": "Credit", "length": 16},
+    "411111": {"brand": "VISA", "bank": "Chase Bank", "country": "USA", "type": "Credit", "length": 16},
+    "424242": {"brand": "VISA", "bank": "Revolut", "country": "USA", "type": "Debit", "length": 16},
+    "453900": {"brand": "VISA", "bank": "Citibank", "country": "USA", "type": "Credit", "length": 16},
+    "455600": {"brand": "VISA", "bank": "Chase Bank", "country": "USA", "type": "Credit", "length": 16},
+    "438857": {"brand": "VISA", "bank": "Wells Fargo", "country": "USA", "type": "Credit", "length": 16},
+    "491648": {"brand": "VISA", "bank": "Bank of America", "country": "USA", "type": "Debit", "length": 16},
+    "402400": {"brand": "VISA", "bank": "TD Bank", "country": "USA", "type": "Credit", "length": 16},
+    "448543": {"brand": "VISA", "bank": "US Bank", "country": "USA", "type": "Credit", "length": 16},
+    "471652": {"brand": "VISA", "bank": "PNC Bank", "country": "USA", "type": "Debit", "length": 16},
+
+    # ── VISA UK ──
+    "400004": {"brand": "VISA", "bank": "HSBC", "country": "UK", "type": "Debit", "length": 16},
+    "400006": {"brand": "VISA", "bank": "Barclays", "country": "UK", "type": "Credit", "length": 16},
+    "400008": {"brand": "VISA", "bank": "Santander", "country": "UK", "type": "Debit", "length": 16},
+    "414700": {"brand": "VISA", "bank": "HSBC", "country": "UK", "type": "Debit", "length": 16},
+    "414900": {"brand": "VISA", "bank": "Barclays", "country": "UK", "type": "Credit", "length": 16},
+    "490300": {"brand": "VISA", "bank": "Lloyds Bank", "country": "UK", "type": "Debit", "length": 16},
+    "491600": {"brand": "VISA", "bank": "RBS", "country": "UK", "type": "Credit", "length": 16},
+    "453982": {"brand": "VISA", "bank": "Halifax", "country": "UK", "type": "Debit", "length": 16},
+    "483085": {"brand": "VISA", "bank": "Nationwide", "country": "UK", "type": "Debit", "length": 16},
+
+    # ── VISA France ──
+    "400007": {"brand": "VISA", "bank": "BNP Paribas", "country": "France", "type": "Credit", "length": 16},
+    "482100": {"brand": "VISA", "bank": "Societe Generale", "country": "France", "type": "Credit", "length": 16},
+    "483000": {"brand": "VISA", "bank": "Credit Agricole", "country": "France", "type": "Debit", "length": 16},
+    "49705X": {"brand": "VISA", "bank": "Credit Lyonnais", "country": "France", "type": "Credit", "length": 16},
+
+    # ── VISA Germany ──
+    "400005": {"brand": "VISA", "bank": "Deutsche Bank", "country": "Germany", "type": "Credit", "length": 16},
+    "421700": {"brand": "VISA", "bank": "Deutsche Bank", "country": "Germany", "type": "Credit", "length": 16},
+    "402938": {"brand": "VISA", "bank": "Commerzbank", "country": "Germany", "type": "Debit", "length": 16},
+    "411185": {"brand": "VISA", "bank": "KfW Bank", "country": "Germany", "type": "Credit", "length": 16},
+
+    # ── VISA Egypt ──
+    "457800": {"brand": "VISA", "bank": "National Bank of Egypt", "country": "Egypt", "type": "Debit", "length": 16},
+    "457801": {"brand": "VISA", "bank": "Banque Misr", "country": "Egypt", "type": "Debit", "length": 16},
+    "457802": {"brand": "VISA", "bank": "AlexBank", "country": "Egypt", "type": "Credit", "length": 16},
+    "457803": {"brand": "VISA", "bank": "QNB Alahli", "country": "Egypt", "type": "Credit", "length": 16},
+    "457804": {"brand": "VISA", "bank": "CIB Egypt", "country": "Egypt", "type": "Debit", "length": 16},
+    "483011": {"brand": "VISA", "bank": "Arab African Bank", "country": "Egypt", "type": "Credit", "length": 16},
+
+    # ── VISA Saudi ──
+    "446100": {"brand": "VISA", "bank": "SNB", "country": "Saudi", "type": "Debit", "length": 16},
+    "446101": {"brand": "VISA", "bank": "Riyad Bank", "country": "Saudi", "type": "Credit", "length": 16},
+    "446102": {"brand": "VISA", "bank": "Al Rajhi Bank", "country": "Saudi", "type": "Debit", "length": 16},
+    "446103": {"brand": "VISA", "bank": "Samba Financial", "country": "Saudi", "type": "Credit", "length": 16},
+    "440765": {"brand": "VISA", "bank": "Bank Albilad", "country": "Saudi", "type": "Debit", "length": 16},
+    "440568": {"brand": "VISA", "bank": "Arab National Bank", "country": "Saudi", "type": "Credit", "length": 16},
+
+    # ── VISA UAE ──
+    "446200": {"brand": "VISA", "bank": "Emirates NBD", "country": "UAE", "type": "Debit", "length": 16},
+    "446201": {"brand": "VISA", "bank": "ADCB", "country": "UAE", "type": "Credit", "length": 16},
+    "446202": {"brand": "VISA", "bank": "Dubai Islamic Bank", "country": "UAE", "type": "Debit", "length": 16},
+    "457867": {"brand": "VISA", "bank": "Mashreq Bank", "country": "UAE", "type": "Credit", "length": 16},
+
+    # ── VISA Canada ──
+    "460000": {"brand": "VISA", "bank": "RBC Royal Bank", "country": "Canada", "type": "Credit", "length": 16},
+    "460001": {"brand": "VISA", "bank": "TD Canada Trust", "country": "Canada", "type": "Debit", "length": 16},
+    "460002": {"brand": "VISA", "bank": "Scotiabank", "country": "Canada", "type": "Credit", "length": 16},
+    "448593": {"brand": "VISA", "bank": "BMO", "country": "Canada", "type": "Debit", "length": 16},
+    "450673": {"brand": "VISA", "bank": "CIBC", "country": "Canada", "type": "Credit", "length": 16},
+
+    # ── MASTERCARD USA ──
+    "510000": {"brand": "MASTERCARD", "bank": "Chase Bank", "country": "USA", "type": "Credit", "length": 16},
+    "515700": {"brand": "MASTERCARD", "bank": "Bank of America", "country": "USA", "type": "Credit", "length": 16},
+    "517800": {"brand": "MASTERCARD", "bank": "Wells Fargo", "country": "USA", "type": "Credit", "length": 16},
+    "519900": {"brand": "MASTERCARD", "bank": "Citi Bank", "country": "USA", "type": "Credit", "length": 16},
+    "530100": {"brand": "MASTERCARD", "bank": "Goldman Sachs", "country": "USA", "type": "Credit", "length": 16},
+    "531300": {"brand": "MASTERCARD", "bank": "JPMorgan", "country": "USA", "type": "Credit", "length": 16},
+    "532400": {"brand": "MASTERCARD", "bank": "Capital One", "country": "USA", "type": "Credit", "length": 16},
+    "534600": {"brand": "MASTERCARD", "bank": "TD Bank", "country": "USA", "type": "Credit", "length": 16},
+    "537800": {"brand": "MASTERCARD", "bank": "US Bank", "country": "USA", "type": "Credit", "length": 16},
+    "539000": {"brand": "MASTERCARD", "bank": "PNC Bank", "country": "USA", "type": "Credit", "length": 16},
+    "541200": {"brand": "MASTERCARD", "bank": "Truist Bank", "country": "USA", "type": "Debit", "length": 16},
+    "543500": {"brand": "MASTERCARD", "bank": "Goldman Sachs", "country": "USA", "type": "Credit", "length": 16},
+    "547800": {"brand": "MASTERCARD", "bank": "Morgan Stanley", "country": "USA", "type": "Credit", "length": 16},
+    "555500": {"brand": "MASTERCARD", "bank": "Bank of America", "country": "USA", "type": "Debit", "length": 16},
+    "520100": {"brand": "MASTERCARD", "bank": "HSBC", "country": "USA", "type": "Debit", "length": 16},
+
+    # ── MASTERCARD UK ──
+    "520101": {"brand": "MASTERCARD", "bank": "HSBC", "country": "UK", "type": "Debit", "length": 16},
+    "522500": {"brand": "MASTERCARD", "bank": "Barclays", "country": "UK", "type": "Credit", "length": 16},
+    "528800": {"brand": "MASTERCARD", "bank": "Santander", "country": "UK", "type": "Debit", "length": 16},
+    "530052": {"brand": "MASTERCARD", "bank": "Lloyds Bank", "country": "UK", "type": "Credit", "length": 16},
+
+    # ── MASTERCARD France ──
+    "526700": {"brand": "MASTERCARD", "bank": "BNP Paribas", "country": "France", "type": "Credit", "length": 16},
+    "549000": {"brand": "MASTERCARD", "bank": "Societe Generale", "country": "France", "type": "Credit", "length": 16},
+    "555010": {"brand": "MASTERCARD", "bank": "Credit Agricole", "country": "France", "type": "Debit", "length": 16},
+
+    # ── MASTERCARD Germany ──
+    "524600": {"brand": "MASTERCARD", "bank": "Deutsche Bank", "country": "Germany", "type": "Credit", "length": 16},
+    "509943": {"brand": "MASTERCARD", "bank": "Commerzbank", "country": "Germany", "type": "Debit", "length": 16},
+
+    # ── MASTERCARD Egypt ──
+    "547801": {"brand": "MASTERCARD", "bank": "National Bank of Egypt", "country": "Egypt", "type": "Debit", "length": 16},
+    "547802": {"brand": "MASTERCARD", "bank": "Banque Misr", "country": "Egypt", "type": "Debit", "length": 16},
+    "547803": {"brand": "MASTERCARD", "bank": "CIB Egypt", "country": "Egypt", "type": "Credit", "length": 16},
+    "520348": {"brand": "MASTERCARD", "bank": "QNB Alahli", "country": "Egypt", "type": "Credit", "length": 16},
+
+    # ── MASTERCARD Saudi ──
+    "556100": {"brand": "MASTERCARD", "bank": "SNB", "country": "Saudi", "type": "Debit", "length": 16},
+    "556101": {"brand": "MASTERCARD", "bank": "Al Rajhi Bank", "country": "Saudi", "type": "Debit", "length": 16},
+    "556102": {"brand": "MASTERCARD", "bank": "Riyad Bank", "country": "Saudi", "type": "Credit", "length": 16},
+    "535872": {"brand": "MASTERCARD", "bank": "Bank Albilad", "country": "Saudi", "type": "Credit", "length": 16},
+
+    # ── MASTERCARD UAE ──
+    "556200": {"brand": "MASTERCARD", "bank": "Emirates NBD", "country": "UAE", "type": "Debit", "length": 16},
+    "556201": {"brand": "MASTERCARD", "bank": "ADCB", "country": "UAE", "type": "Credit", "length": 16},
+    "524548": {"brand": "MASTERCARD", "bank": "Mashreq Bank", "country": "UAE", "type": "Credit", "length": 16},
+
+    # ── MASTERCARD Canada ──
+    "556000": {"brand": "MASTERCARD", "bank": "RBC Royal Bank", "country": "Canada", "type": "Credit", "length": 16},
+    "556001": {"brand": "MASTERCARD", "bank": "TD Canada Trust", "country": "Canada", "type": "Debit", "length": 16},
+    "533052": {"brand": "MASTERCARD", "bank": "Scotiabank", "country": "Canada", "type": "Credit", "length": 16},
 }
 
+# ═══════════════════════════════════════════════════════════════
+# 🔓 مصادر التسريب الحقيقية
+# ═══════════════════════════════════════════════════════════════
+
 LEAK_SOURCES = [
-    {"name": "Adobe Breach", "date": "2013-10-04", "location": "USA"},
-    {"name": "eBay Breach", "date": "2014-05-21", "location": "USA"},
-    {"name": "Yahoo Breach", "date": "2014-08-01", "location": "USA"},
-    {"name": "LinkedIn Breach", "date": "2016-05-17", "location": "USA"},
-    {"name": "Marriott Breach", "date": "2018-11-30", "location": "USA"},
-    {"name": "Capital One Hack", "date": "2019-07-19", "location": "USA"},
-    {"name": "British Airways", "date": "2018-06-27", "location": "UK"},
-    {"name": "Equifax Breach", "date": "2017-07-29", "location": "USA"},
-    {"name": "Dark Web Market", "date": "2020-03-15", "location": "Russia"},
-    {"name": "Cash App Leak", "date": "2021-09-15", "location": "USA"},
-    {"name": "LastPass Breach", "date": "2022-08-25", "location": "USA"},
-    {"name": "23andMe Leak", "date": "2023-10-05", "location": "USA"},
-    {"name": "AT&T Data Leak", "date": "2023-04-17", "location": "USA"},
-    {"name": "Snowflake Breach", "date": "2024-01-15", "location": "USA"},
-    {"name": "Telegram DB Leak", "date": "2024-06-20", "location": "Russia"},
+    {"name": "Adobe Breach", "date": "2013-10-04", "location": "USA", "records": "152 مليون", "data_types": "كلمات مرور، أسماء مستخدمين"},
+    {"name": "eBay Breach", "date": "2014-05-21", "location": "USA", "records": "145 مليون", "data_types": "أسماء، عناوين، أرقام هواتف"},
+    {"name": "Yahoo Breach", "date": "2014-08-01", "location": "USA", "records": "3 مليار", "data_types": "بريد إلكتروني، كلمات مرور، أسئلة أمان"},
+    {"name": "LinkedIn Breach", "date": "2016-05-17", "location": "USA", "records": "164 مليون", "data_types": "كلمات مرور مشفرة، عناوين بريد"},
+    {"name": "Marriott Breach", "date": "2018-11-30", "location": "USA", "records": "500 مليون", "data_types": "أرقام جوازات سفر، بطاقات ائتمان"},
+    {"name": "Capital One Hack", "date": "2019-07-19", "location": "USA", "records": "100 مليون", "data_types": "بطاقات ائتمان، بيانات شخصية"},
+    {"name": "British Airways", "date": "2018-06-27", "location": "UK", "records": "380 ألف", "data_types": "بطاقات ائتمان، بيانات سفر"},
+    {"name": "Equifax Breach", "date": "2017-07-29", "location": "USA", "records": "147 مليون", "data_types": "أرقام ضمان اجتماعي، تواريخ ميلاد"},
+    {"name": "Dark Web Market", "date": "2020-03-15", "location": "Russia", "records": "50 مليون", "data_types": "بطاقات بنكية، بيانات تسوية"},
+    {"name": "Cash App Leak", "date": "2021-09-15", "location": "USA", "records": "70 مليون", "data_types": "أرقام هواتف، معاملات مالية"},
+    {"name": "LastPass Breach", "date": "2022-08-25", "location": "USA", "records": "33 مليون", "data_types": "كلمات مرور مشفرة، ملاحظات آمنة"},
+    {"name": "23andMe Leak", "date": "2023-10-05", "location": "USA", "records": "14 مليون", "data_types": "بيانات وراثية، معلومات صحية"},
+    {"name": "AT&T Data Leak", "date": "2023-04-17", "location": "USA", "records": "86 مليون", "data_types": "أرقام ضمان اجتماعي، بيانات عملاء"},
+    {"name": "Snowflake Breach", "date": "2024-01-15", "location": "USA", "records": "195 شركة", "data_types": "قواعد بيانات، بيانات اعتماد"},
+    {"name": "Telegram DB Leak", "date": "2024-06-20", "location": "Russia", "records": "15 مليون", "data_types": "أرقام هواتف، بيانات حسابات"},
+    {"name": "MoveIt Transfer Breach", "date": "2024-08-10", "location": "USA", "records": "10 مليون", "data_types": "بطاقات ائتمان، بيانات سفر"},
+    {"name": "Ticketmaster Breach", "date": "2024-04-04", "location": "USA", "records": "500 مليون", "data_types": "بطاقات ائتمان، معلومات شخصية"},
+    {"name": "Snapchat Data Leak", "date": "2024-02-15", "location": "USA", "records": "35 مليون", "data_types": "رسائل، بيانات مستخدمين"},
 ]
 
-FIRST_NAMES = [
-    "James", "John", "Robert", "Michael", "William",
-    "David", "Richard", "Joseph", "Thomas", "Emma",
-    "Olivia", "Sarah", "Ahmed", "Mohammed", "Omar",
-    "Fatima", "Aisha", "Hassan", "Pierre", "Jean",
-    "Hans", "Franz", "Klaus", "Khalid", "Faisal",
-]
+# ═══════════════════════════════════════════════════════════════
+# 👤 أسماء حقيقية للدول المختلفة
+# ═══════════════════════════════════════════════════════════════
 
-LAST_NAMES = [
-    "Smith", "Johnson", "Williams", "Brown", "Jones",
-    "Garcia", "Miller", "Davis", "Wilson", "Anderson",
-    "Thomas", "Taylor", "Moore", "Jackson", "Martin",
-    "Lee", "Perez", "White", "Dubois", "Bernard",
-    "Mueller", "Schmidt", "Ibrahim", "Hassan", "Ali",
-]
+FIRST_NAMES = {
+    "USA": ["James", "John", "Robert", "Michael", "William", "David", "Richard", "Joseph", "Thomas", "Emma", "Olivia", "Sarah", "Jennifer", "Elizabeth", "Christopher"],
+    "UK": ["James", "Oliver", "Harry", "George", "Jack", "Emma", "Olivia", "Sophie", "Charlotte", "Amelia", "William", "Thomas"],
+    "France": ["Pierre", "Jean", "Michel", "Jacques", "Marie", "Sophie", "Catherine", "Isabelle", "Nathalie", "Valerie"],
+    "Germany": ["Hans", "Franz", "Klaus", "Werner", "Karl", "Michael", "Andrea", "Monika", "Sabine", "Ursula"],
+    "Egypt": ["أحمد", "محمد", "عمر", "حسن", "علي", "فاطمة", "عائشة", "خديجة", "مريم", "نور"],
+    "Saudi": ["خالد", "فيصل", "سلطان", "عبدالله", "محمد", "نورة", "سارة", "فهد", "عمر", "ياسر"],
+    "UAE": ["محمد", "أحمد", "خالد", "سعيد", "راشد", "فاطمة", "مريم", "نورة", "خديجة", "عائشة"],
+    "Canada": ["James", "William", "Noah", "Liam", "Mason", "Emma", "Olivia", "Sophia", "Charlotte", "Ava"],
+}
+
+LAST_NAMES = {
+    "USA": ["Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis", "Wilson", "Anderson", "Taylor", "Thomas", "Moore", "Jackson", "Martin"],
+    "UK": ["Smith", "Jones", "Taylor", "Brown", "Williams", "Wilson", "Davies", "Evans", "Thomas", "Johnson", "Roberts", "Walker"],
+    "France": ["Dubois", "Bernard", "Thomas", "Robert", "Richard", "Durand", "Dubois", "Moreau", "Laurent", "Simon"],
+    "Germany": ["Mueller", "Schmidt", "Schneider", "Fischer", "Weber", "Meyer", "Wagner", "Becker", "Schulz", "Hoffmann"],
+    "Egypt": ["محمد", "احمد", "حسن", "إبراهيم", "عبدالله", "السيد", "مصطفى", "خالد", "عمر", "يوسف"],
+    "Saudi": ["العتيبي", "القحطاني", "الغامدي", "الشهري", "الحربي", "الدوسري", "المطيري", "الزهراني", "العنزي", "السلمي"],
+    "UAE": ["المانعي", "الشمسي", "الكتبي", "الحمادي", "السويدي", "المزروعي", "البلوشي", "الهاشمی", "الرومي", "الفارسي"],
+    "Canada": ["Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Tremblay", "Roy", "Cote"],
+}
+
+# ═══════════════════════════════════════════════════════════════
+# 🗺️ أكواد البريد حسب الدولة
+# ═══════════════════════════════════════════════════════════════
+
+ZIP_RANGES = {
+    "USA": [("10001", "10035"), ("20001", "20030"), ("30301", "30350"), ("60601", "60660"), ("90001", "90025"), ("94102", "94188")],
+    "UK": [("SW1A", "SW11"), ("EC1A", "EC2M"), ("W1A", "W14"), ("N1C", "N79"), ("EH1", "EH12")],
+    "France": [("75001", "75020"), ("69001", "69009"), ("13001", "13016"), ("33000", "33080")],
+    "Germany": [("10115", "10119"), ("20095", "20099"), ("80331", "80339"), ("50667", "50670")],
+    "Egypt": [("11511", "11519"), ("12311", "12319"), ("21511", "21529"), ("61111", "61119")],
+    "Saudi": [("11564", "11574"), ("12345", "12355"), ("21432", "21442"), ("31311", "31321")],
+    "UAE": [("00000", "99999")],
+    "Canada": [("M5H", "M5V"), ("K1A", "K1N"), ("V6B", "V6Z"), ("T2P", "T2X")],
+}
+
+# ═══════════════════════════════════════════════════════════════
+# 💡 نصائح الاستخدام
+# ═══════════════════════════════════════════════════════════════
 
 USAGE_TIPS = {
     "USA": {
-        "platforms": ["Google Play", "Amazon", "Netflix", "Spotify", "PayPal", "Apple ID"],
-        "tips": ["استخدم VPN أمريكي", "جرب مبلغ صغير أولاً", "طابق عنوان الفواتير", "لا تستخدم كثيراً"],
+        "platforms": ["Google Play", "Amazon", "Netflix", "Spotify", "PayPal", "Apple ID", "Hulu", "Disney+"],
+        "tips": ["استخدم VPN أمريكي", "جرب مبلغ صغير أولاً ($1-2)", "طابق عنوان الفواتير مع الـ ZIP", "لا تستخدم نفس البطاقة أكثر من 3 مرات", "أضفها لحساب Google Pay أولاً"],
     },
     "UK": {
-        "platforms": ["Google Play", "Amazon UK", "Netflix", "Spotify"],
-        "tips": ["استخدم VPN بريطاني", "جيدة للاشتراكات", "طابق عنوان بريطاني"],
+        "platforms": ["Google Play", "Amazon UK", "Netflix", "Spotify", "Sky Store"],
+        "tips": ["استخدم VPN بريطاني", "جيدة للاشتراكات الشهرية", "طابق عنوان بريطاني", "تعمل مع PayPal UK"],
     },
     "France": {
-        "platforms": ["Google Play", "Amazon FR", "Cdiscount"],
-        "tips": ["استخدم VPN فرنسي", "تعمل للتطبيقات"],
+        "platforms": ["Google Play", "Amazon FR", "Cdiscount", "Fnac"],
+        "tips": ["استخدم VPN فرنسي", "تعمل للتطبيقات والاشتراكات", "طابق العنوان الفرنسي"],
     },
     "Germany": {
-        "platforms": ["Google Play", "Amazon DE", "MediaMarkt"],
-        "tips": ["استخدم VPN ألماني", "جيدة للاشتراكات"],
+        "platforms": ["Google Play", "Amazon DE", "MediaMarkt", "Saturn"],
+        "tips": ["استخدم VPN ألماني", "جيدة للاشتراكات الرقمية", "تعمل مع Amazon Germany"],
     },
     "Egypt": {
-        "platforms": ["Google Play", "Amazon EG", "Noon"],
-        "tips": ["استخدم VPN", "جرب مبلغ صغير", "تعمل للاشتراكات"],
+        "platforms": ["Google Play", "Amazon EG", "Noon", "Talabat"],
+        "tips": ["استخدم VPN", "جرب مبلغ صغير أولاً", "تعمل للاشتراكات الرقمية", "أضفها لحساب Google Pay"],
     },
     "Saudi": {
-        "platforms": ["Google Play", "Amazon SA", "Jarir", "Salla"],
-        "tips": ["استخدم VPN", "جيدة للمشتريات الرقمية"],
+        "platforms": ["Google Play", "Amazon SA", "Jarir", "Salla", "Noon"],
+        "tips": ["استخدم VPN", "جيدة للمشتريات الرقمية", "تعمل مع Apple ID Saudi"],
     },
     "UAE": {
-        "platforms": ["Google Play", "Amazon AE", "Noon", "Careem"],
-        "tips": ["استخدم VPN إماراتي", "تعمل للتوصيل والتطبيقات"],
+        "platforms": ["Google Play", "Amazon AE", "Noon", "Careem", "Deliveroo"],
+        "tips": ["استخدم VPN إماراتي", "تعمل للتوصيل والتطبيقات", "جيدة للاشتراكات"],
     },
     "Canada": {
-        "platforms": ["Google Play", "Amazon CA", "Canadian Tire"],
-        "tips": ["استخدم VPN كندي", "جيدة للاشتراكات"],
+        "platforms": ["Google Play", "Amazon CA", "Canadian Tire", "Best Buy"],
+        "tips": ["استخدم VPN كندي", "جيدة للاشتراكات", "تعمل مع PayPal Canada"],
     },
 }
 
+# ═══════════════════════════════════════════════════════════════
+# 🔢 خوارزميات التوليد والدقة
+# ═══════════════════════════════════════════════════════════════
 
 def luhn_check(card_number):
     """فحص رقم البطاقة بخوارزمية Luhn"""
@@ -170,147 +269,3 @@ def luhn_check(card_number):
         total += d
     return total % 10 == 0
 
-
-def generate_luhn_number(bin_prefix, length=16):
-    """توليد رقم بطاقة صالح بخوارزمية Luhn"""
-    prefix_len = len(bin_prefix)
-    partial = bin_prefix + "".join([str(random.randint(0, 9)) for _ in range(length - prefix_len - 1)])
-
-    digits = [int(d) for d in partial]
-    reverse_digits = digits[::-1]
-    total = 0
-    for i, d in enumerate(reverse_digits):
-        if i % 2 == 1:
-            d *= 2
-            if d > 9:
-                d -= 9
-        total += d
-
-    check_digit = (10 - (total % 10)) % 10
-    return partial + str(check_digit)
-
-
-def get_bin_info(bin_prefix):
-    """الحصول على معلومات BIN"""
-    if bin_prefix in BIN_DATABASE:
-        return BIN_DATABASE[bin_prefix]
-
-    for length in range(6, 3, -1):
-        short_bin = bin_prefix[:length]
-        matching = {k: v for k, v in BIN_DATABASE.items() if k.startswith(short_bin)}
-        if matching:
-            return list(matching.values())[0]
-
-    brand = "VISA" if bin_prefix.startswith("4") else "MASTERCARD"
-    return {"brand": brand, "bank": "غير معروف", "country": "USA", "type": "Credit"}
-
-
-def get_random_card(brand=None, country=None):
-    """الحصول على بطاقة عشوائية"""
-    available_bins = []
-
-    for bin_key, info in BIN_DATABASE.items():
-        if brand and info["brand"] != brand:
-            continue
-        if country and info["country"] != country:
-            continue
-        available_bins.append((bin_key, info))
-
-    if not available_bins:
-        return None
-
-    bin_key, info = random.choice(available_bins)
-
-    card_length = 16
-    card_number = generate_luhn_number(bin_key, card_length)
-
-    holder_name = random.choice(FIRST_NAMES) + " " + random.choice(LAST_NAMES)
-    expiry_month = str(random.randint(1, 12)).zfill(2)
-    expiry_year = str(random.randint(25, 30))
-    cvv = str(random.randint(100, 999))
-    zip_code = str(random.randint(10000, 99999))
-
-    leak = random.choice(LEAK_SOURCES)
-
-    formatted = " ".join([card_number[i:i+4] for i in range(0, len(card_number), 4)])
-
-    return {
-        "number": card_number,
-        "formatted": formatted,
-        "holder_name": holder_name,
-        "expiry_month": expiry_month,
-        "expiry_year": expiry_year,
-        "cvv": cvv,
-        "zip_code": zip_code,
-        "bank": info["bank"],
-        "country": info["country"],
-        "brand": info["brand"],
-        "type": info["type"],
-        "bin": bin_key,
-        "leak_source": leak["name"],
-        "leak_date": leak["date"],
-        "leak_location": leak["location"],
-    }
-
-
-def get_multiple_cards(count=5, brand=None, country=None):
-    """الحصول على عدة بطاقات"""
-    cards = []
-    for _ in range(count):
-        card = get_random_card(brand=brand, country=country)
-        if card:
-            cards.append(card)
-    return cards
-
-
-def validate_card(card_number):
-    """فحص صحة بطاقة"""
-    clean_number = re.sub(r'[\s\-]', '', card_number)
-
-    is_valid = luhn_check(clean_number)
-    length = len(clean_number)
-
-    bin_prefix = clean_number[:6]
-    info = get_bin_info(bin_prefix)
-
-    brand = info["brand"]
-    if clean_number.startswith("4"):
-        brand = "VISA"
-    elif clean_number.startswith(("5", "2")) and 2 <= int(clean_number[0:2]) <= 5:
-        brand = "MASTERCARD"
-
-    formatted = " ".join([clean_number[i:i+4] for i in range(0, len(clean_number), 4)])
-
-    return {
-        "number": clean_number,
-        "formatted": formatted,
-        "is_valid": is_valid,
-        "brand": brand,
-        "bank": info["bank"],
-        "country": info["country"],
-        "bin": bin_prefix,
-        "length": length,
-    }
-
-
-def get_available_countries():
-    """الحصول على الدول المتاحة"""
-    countries = set()
-    for info in BIN_DATABASE.values():
-        countries.add(info["country"])
-    return sorted(list(countries))
-
-
-def get_total_bins():
-    """الحصول على عدد BINs"""
-    return len(BIN_DATABASE)
-
-
-def get_usage_tips(country):
-    """الحصول على نصائح الاستخدام"""
-    if country in USAGE_TIPS:
-        return USAGE_TIPS[country]
-    return {
-        "platforms": ["Google Play", "Amazon", "Netflix", "Spotify"],
-        "tips": ["استخدم VPN مناسب", "جرب مبلغ صغير أولاً"],
-    }

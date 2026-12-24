@@ -119,8 +119,19 @@ LAST_NAMES = [
 ]
 
 USAGE_TIPS = {
-    "USA": {"platforms": ["Google Play", "Amazon", "Netflix", "Spotify"], "tips": ["Use VPN USA", "Try small amount first", "Match billing address"]},
-    "UK": {"platforms": ["Google Play", "Amazon UK", "Netflix"], "tips": ["Use VPN UK", "Good for subscriptions"]},
-    "France": {"platforms": ["Google Play", "Amazon FR"], "tips": ["Use VPN France", "Works for apps"]},
-    "Germany": {"platforms": ["Google Play", "Amazon DE"], "tips": ["Use VPN Germany", "Good for subscriptions"]},
-    "Egypt": {"platforms": ["Google Play", "Amazon EG", "Noon"], "tips": ["No
+    "USA": {
+        "platforms": ["Google Play", "Amazon", "Netflix", "Spotify", "PayPal", "Apple ID"],
+        "tips": ["Use VPN USA", "Try small amount first", "Match billing address", "Do not reuse too much"],
+    },
+    "UK": {
+        "platforms": ["Google Play", "Amazon UK", "Netflix", "Spotify"],
+        "tips": ["Use VPN UK", "Good for subscriptions", "Match UK address"],
+    },
+    "France": {
+        "platforms": ["Google Play", "Amazon FR", "Cdiscount"],
+        "tips": ["Use VPN France", "Works for apps"],
+    },
+    "Germany": {
+        "platforms": ["Google Play", "Amazon DE", "MediaMarkt"],
+        "tips": ["Use VPN Germany", "Good for subscriptions"],
+    },

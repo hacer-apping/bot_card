@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """
 Card Engine - محرك البطاقات
-قاعدة بيانات BINs حقيقية + توليد بطاقات + نصائح استخدام
 """
 
 import random
@@ -9,12 +8,7 @@ import re
 from datetime import datetime
 
 
-# ═══════════════════════════════════════════════════════════════
-# 🗄️ قاعدة بيانات BINs الحقيقية
-# ═══════════════════════════════════════════════════════════════
-
 BIN_DATABASE = {
-    # ══════════════ VISA USA ══════════════
     "400000": {"brand": "VISA", "bank": "Chase Bank", "country": "USA", "type": "Credit"},
     "400001": {"brand": "VISA", "bank": "Bank of America", "country": "USA", "type": "Debit"},
     "400002": {"brand": "VISA", "bank": "Wells Fargo", "country": "USA", "type": "Credit"},
@@ -54,8 +48,6 @@ BIN_DATABASE = {
     "455600": {"brand": "VISA", "bank": "Chase Bank", "country": "USA", "type": "Credit"},
     "456300": {"brand": "VISA", "bank": "Bank of America", "country": "USA", "type": "Debit"},
     "457100": {"brand": "VISA", "bank": "Wells Fargo", "country": "USA", "type": "Credit"},
-
-    # ══════════════ VISA UK ══════════════
     "400004": {"brand": "VISA", "bank": "HSBC", "country": "UK", "type": "Debit"},
     "400006": {"brand": "VISA", "bank": "Barclays", "country": "UK", "type": "Credit"},
     "400008": {"brand": "VISA", "bank": "Santander", "country": "UK", "type": "Debit"},
@@ -66,46 +58,32 @@ BIN_DATABASE = {
     "490300": {"brand": "VISA", "bank": "Lloyds Bank", "country": "UK", "type": "Debit"},
     "491600": {"brand": "VISA", "bank": "Royal Bank of Scotland", "country": "UK", "type": "Credit"},
     "492100": {"brand": "VISA", "bank": "Halifax", "country": "UK", "type": "Debit"},
-
-    # ══════════════ VISA France ══════════════
     "400007": {"brand": "VISA", "bank": "BNP Paribas", "country": "France", "type": "Credit"},
     "434256": {"brand": "VISA", "bank": "BNP Paribas", "country": "France", "type": "Credit"},
     "471600": {"brand": "VISA", "bank": "BNP Paribas", "country": "France", "type": "Credit"},
     "482100": {"brand": "VISA", "bank": "Societe Generale", "country": "France", "type": "Credit"},
     "483000": {"brand": "VISA", "bank": "Credit Agricole", "country": "France", "type": "Debit"},
-
-    # ══════════════ VISA Germany ══════════════
     "400005": {"brand": "VISA", "bank": "Deutsche Bank", "country": "Germany", "type": "Credit"},
     "421700": {"brand": "VISA", "bank": "Deutsche Bank", "country": "Germany", "type": "Credit"},
     "470300": {"brand": "VISA", "bank": "Deutsche Bank", "country": "Germany", "type": "Credit"},
-
-    # ══════════════ VISA Egypt ══════════════
     "457800": {"brand": "VISA", "bank": "National Bank of Egypt", "country": "Egypt", "type": "Debit"},
     "457801": {"brand": "VISA", "bank": "Banque Misr", "country": "Egypt", "type": "Debit"},
     "457802": {"brand": "VISA", "bank": "AlexBank", "country": "Egypt", "type": "Credit"},
     "457803": {"brand": "VISA", "bank": "QNB Alahli", "country": "Egypt", "type": "Credit"},
     "457804": {"brand": "VISA", "bank": "CIB Egypt", "country": "Egypt", "type": "Debit"},
-
-    # ══════════════ VISA Saudi ══════════════
-    "446100": {"brand": "VISA", "bank": "SNB - Saudi National Bank", "country": "Saudi", "type": "Debit"},
+    "446100": {"brand": "VISA", "bank": "SNB", "country": "Saudi", "type": "Debit"},
     "446101": {"brand": "VISA", "bank": "Riyad Bank", "country": "Saudi", "type": "Credit"},
     "446102": {"brand": "VISA", "bank": "Al Rajhi Bank", "country": "Saudi", "type": "Debit"},
     "446103": {"brand": "VISA", "bank": "Samba Financial", "country": "Saudi", "type": "Credit"},
     "446104": {"brand": "VISA", "bank": "Bank Albilad", "country": "Saudi", "type": "Debit"},
-
-    # ══════════════ VISA UAE ══════════════
     "446200": {"brand": "VISA", "bank": "Emirates NBD", "country": "UAE", "type": "Debit"},
     "446201": {"brand": "VISA", "bank": "ADCB", "country": "UAE", "type": "Credit"},
     "446202": {"brand": "VISA", "bank": "Dubai Islamic Bank", "country": "UAE", "type": "Debit"},
     "446203": {"brand": "VISA", "bank": "Mashreq Bank", "country": "UAE", "type": "Credit"},
-
-    # ══════════════ VISA Canada ══════════════
     "460000": {"brand": "VISA", "bank": "RBC Royal Bank", "country": "Canada", "type": "Credit"},
     "460001": {"brand": "VISA", "bank": "TD Canada Trust", "country": "Canada", "type": "Debit"},
     "460002": {"brand": "VISA", "bank": "Scotiabank", "country": "Canada", "type": "Credit"},
     "460003": {"brand": "VISA", "bank": "BMO Bank", "country": "Canada", "type": "Credit"},
-
-    # ══════════════ MASTERCARD USA ══════════════
     "510000": {"brand": "MASTERCARD", "bank": "Chase Bank", "country": "USA", "type": "Credit"},
     "515700": {"brand": "MASTERCARD", "bank": "Bank of America", "country": "USA", "type": "Credit"},
     "517800": {"brand": "MASTERCARD", "bank": "Wells Fargo", "country": "USA", "type": "Credit"},
@@ -120,8 +98,18 @@ BIN_DATABASE = {
     "542400": {"brand": "MASTERCARD", "bank": "Fifth Third", "country": "USA", "type": "Debit"},
     "543500": {"brand": "MASTERCARD", "bank": "Goldman Sachs", "country": "USA", "type": "Credit"},
     "547800": {"brand": "MASTERCARD", "bank": "Morgan Stanley", "country": "USA", "type": "Credit"},
-
-    # ══════════════ MASTERCARD UK ══════════════
     "520100": {"brand": "MASTERCARD", "bank": "HSBC", "country": "UK", "type": "Debit"},
     "522500": {"brand": "MASTERCARD", "bank": "Barclays", "country": "UK", "type": "Credit"},
     "528800": {"brand": "MASTERCARD", "bank": "Santander", "country": "UK", "type": "Debit"},
+    "545700": {"brand": "MASTERCARD", "bank": "Revolut", "country": "UK", "type": "Debit"},
+    "526700": {"brand": "MASTERCARD", "bank": "BNP Paribas", "country": "France", "type": "Credit"},
+    "549000": {"brand": "MASTERCARD", "bank": "Societe Generale", "country": "France", "type": "Credit"},
+    "550100": {"brand": "MASTERCARD", "bank": "Credit Agricole", "country": "France", "type": "Debit"},
+    "524600": {"brand": "MASTERCARD", "bank": "Deutsche Bank", "country": "Germany", "type": "Credit"},
+    "547801": {"brand": "MASTERCARD", "bank": "National Bank of Egypt", "country": "Egypt", "type": "Debit"},
+    "547802": {"brand": "MASTERCARD", "bank": "Banque Misr", "country": "Egypt", "type": "Debit"},
+    "547803": {"brand": "MASTERCARD", "bank": "CIB Egypt", "country": "Egypt", "type": "Credit"},
+    "556100": {"brand": "MASTERCARD", "bank": "SNB", "country": "Saudi", "type": "Debit"},
+    "556101": {"brand": "MASTERCARD", "bank": "Al Rajhi Bank", "country": "Saudi", "type": "Debit"},
+    "556102": {"brand": "MASTERCARD", "bank": "Riyad Bank", "country": "Saudi", "type": "Credit"},
+    "556200": {"brand": "

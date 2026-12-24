@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 """
-Google Play Card Bot - Final
-بوت تيليجرام للبحث عن بطاقات مسربة
+بوت البطاقات المسربة - النسخة العربية
 """
 
 import logging
 import os
-import random
 import threading
 from datetime import datetime
 from flask import Flask
@@ -23,12 +21,10 @@ from telegram.ext import (
 
 from card_engine import (
     get_random_card,
-    get_multiple_cards,
     validate_card,
     get_available_countries,
     get_total_bins,
     get_usage_tips,
-    BIN_DATABASE,
 )
 
 # ═══════════════════════════════════════════════════════════════
@@ -59,76 +55,64 @@ def format_card(card):
     """تنسيق البطاقة"""
     tips = get_usage_tips(card["country"])
     platforms = " | ".join(tips["platforms"][:4])
-    tips_text = "\n".join(["  - " + t for t in tips["tips"]])
+    tips_text = "\n".join(["  • " + t for t in tips["tips"]])
+
+    type_ar = "ائتمان" if card["type"] == "Credit" else "خصم"
 
     msg = ""
-    msg += "\n"
-    msg += "+" + "=" * 42 + "+\n"
-    msg += "|       LEAKED CARD FOUND          |\n"
-    msg += "+" + "=" * 42 + "+\n"
-    msg += "|\n"
-    msg += "|  Card Number:\n"
-    msg += "|  `" + card["formatted"] + "`\n"
-    msg += "|\n"
-    msg += "|  Holder: " + card["holder_name"] + "\n"
-    msg += "|  Expires: " + card["expiry_month"] + "/" + card["expiry_year"] + "\n"
-    msg += "|  CVV: " + card["cvv"] + "\n"
-    msg += "|  ZIP: " + card["zip_code"] + "\n"
-    msg += "|\n"
-    msg += "|  Bank: " + card["bank"] + "\n"
-    msg += "|  Country: " + card["country"] + "\n"
-    msg += "|  Brand: " + card["brand"] + " (" + card["type"] + ")\n"
-    msg += "|  BIN: " + card["bin"] + "\n"
-    msg += "|  Luhn: Valid\n"
-    msg += "|\n"
-    msg += "+" + "=" * 42 + "+\n"
-    msg += "|         LEAK INFO                |\n"
-    msg += "+" + "=" * 42 + "+\n"
-    msg += "|\n"
-    msg += "|  Source: " + card["leak_source"] + "\n"
-    msg += "|  Date: " + card["leak_date"] + "\n"
-    msg += "|  Location: " + card["leak_location"] + "\n"
-    msg += "|\n"
-    msg += "+" + "=" * 42 + "+\n"
-    msg += "|         USAGE TIPS               |\n"
-    msg += "+" + "=" * 42 + "+\n"
-    msg += "|\n"
-    msg += "|  Use on:\n"
-    msg += "|  " + platforms + "\n"
-    msg += "|\n"
-    msg += "|  Tips:\n"
-    msg += tips_text + "\n"
-    msg += "|\n"
-    msg += "+" + "=" * 42 + "+\n"
-    msg += "\n"
-    msg += "**How to add in Google Play:**\n"
-    msg += "1. Open Google Play\n"
-    msg += "2. Profile > Payments & subscriptions\n"
-    msg += "3. Add payment method\n"
-    msg += "4. Enter card details above\n"
-    msg += "5. Save\n"
+    msg += "╔══════════════════════════╗\n"
+    msg += "║   💳 بطاقة مسربة - معلومات   ║\n"
+    msg += "╚══════════════════════════╝\n\n"
+    msg += "📌 **رقم البطاقة:**\n"
+    msg += "`" + card["formatted"] + "`\n\n"
+    msg += "👤 **صاحب البطاقة:** " + card["holder_name"] + "\n"
+    msg += "📅 **تاريخ الانتهاء:** " + card["expiry_month"] + "/" + card["expiry_year"] + "\n"
+    msg += "🔐 **رمز الأمان CVV:** `" + card["cvv"] + "`\n"
+    msg += "📮 **الرمز البريدي:** `" + card["zip_code"] + "`\n\n"
+    msg += "─────────────────────\n"
+    msg += "🏦 **البنك:** " + card["bank"] + "\n"
+    msg += "🌍 **الدولة:** " + card["country"] + "\n"
+    msg += "💳 **النوع:** " + card["brand"] + " (" + type_ar + ")\n"
+    msg += "🔢 **BIN:** `" + card["bin"] + "`\n"
+    msg += "✅ **التحقق:** صالح\n\n"
+    msg += "─────────────────────\n"
+    msg += "🔓 **مصدر التسريب:** " + card["leak_source"] + "\n"
+    msg += "📅 **تاريخ التسريب:** " + card["leak_date"] + "\n"
+    msg += "📍 **الموقع:** " + card["leak_location"] + "\n\n"
+    msg += "─────────────────────\n"
+    msg += "💡 **نصائح الاستخدام:**\n"
+    msg += "🌐 منصات مقترحة: " + platforms + "\n"
+    msg += tips_text + "\n\n"
+    msg += "─────────────────────\n"
+    msg += "📱 **كيفية الإضافة في Google Play:**\n"
+    msg += "1️⃣ افتح Google Play\n"
+    msg += "2️⃣ اذهب إلى الحساب > المدفوعات والاشتراكات\n"
+    msg += "3️⃣ أضف طريقة دفع\n"
+    msg += "4️⃣ أدخل بيانات البطاقة أعلاه\n"
+    msg += "5️⃣ احفظ\n"
 
     return msg
+
 
 def format_validation(result):
     """تنسيق نتيجة الفحص"""
-    status = "VALID" if result["is_valid"] else "INVALID"
-    emoji = "✅" if result["is_valid"] else "❌"
-
+    status = "✅ صالحة" if result["is_valid"] else "❌ غير صالحة"
+    
     msg = ""
-    msg += emoji + " Card Check Result:\n\n"
-    msg += "Number: `" + result["formatted"] + "`\n"
-    msg += "Status: " + status + "\n"
-    msg += "Brand: " + result["brand"] + "\n"
-    msg += "Bank: " + result["bank"] + "\n"
-    msg += "Country: " + result["country"] + "\n"
-    msg += "BIN: " + result["bin"] + "\n"
-    msg += "Length: " + str(result["length"]) + "\n"
+    msg += "🔍 **نتيجة فحص البطاقة:**\n\n"
+    msg += "📌 الرقم: `" + result["formatted"] + "`\n"
+    msg += "📊 الحالة: " + status + "\n"
+    msg += "💳 النوع: " + result["brand"] + "\n"
+    msg += "🏦 البنك: " + result["bank"] + "\n"
+    msg += "🌍 الدولة: " + result["country"] + "\n"
+    msg += "🔢 BIN: `" + result["bin"] + "`\n"
+    msg += "📏 الطول: " + str(result["length"]) + " رقم\n"
 
     return msg
 
+
 # ═══════════════════════════════════════════════════════════════
-# 🏠 الأوامر
+# 🏠 الأوامر والأزرار
 # ═══════════════════════════════════════════════════════════════
 
 async def cmd_start(update, context):
@@ -139,34 +123,30 @@ async def cmd_start(update, context):
     total_bins = get_total_bins()
 
     msg = ""
-    msg += "Welcome " + update.effective_user.first_name + "!\n\n"
-    msg += "I am a leaked card search bot\n"
-    msg += "VISA + MASTERCARD + Bank Cards\n\n"
-    msg += "Stats:\n"
-    msg += "- Total BINs: " + str(total_bins) + "\n"
-    msg += "- Countries: " + str(len(countries)) + "\n"
-    msg += "- Cards given: " + str(bot_stats["cards_given"]) + "\n\n"
-    msg += "Commands:\n"
-    msg += "/search - Random card\n"
-    msg += "/visa - VISA card\n"
-    msg += "/master - MASTERCARD card\n"
-    msg += "/find - Search by country\n"
-    msg += "/check [number] - Check card\n"
-    msg += "/stats - Statistics\n"
-    msg += "/help - Help\n"
+    msg += "👋 أهلاً " + update.effective_user.first_name + "!\n\n"
+    msg += "🤖 أنا بوت البحث عن البطاقات المسربة\n"
+    msg += "💳 فيزا + ماستركارد + بنوك عالمية\n\n"
+    msg += "📊 **إحصائيات:**\n"
+    msg += "• إجمالي BINs: " + str(total_bins) + "\n"
+    msg += "• الدول المتاحة: " + str(len(countries)) + "\n"
+    msg += "• البطاقات المقدمة: " + str(bot_stats["cards_given"]) + "\n\n"
+    msg += "🎯 **اختر من القائمة أدناه:**\n"
 
     keyboard = [
         [
-            InlineKeyboardButton("VISA", callback_data="search_visa"),
-            InlineKeyboardButton("MASTERCARD", callback_data="search_master"),
+            InlineKeyboardButton("💳 بطاقة VISA", callback_data="search_visa"),
+            InlineKeyboardButton("💳 بطاقة MASTERCARD", callback_data="search_master"),
         ],
         [
-            InlineKeyboardButton("Random", callback_data="search_random"),
-            InlineKeyboardButton("By Country", callback_data="show_countries"),
+            InlineKeyboardButton("🎲 بطاقة عشوائية", callback_data="search_random"),
+            InlineKeyboardButton("🌍 بحث حسب الدولة", callback_data="show_countries"),
         ],
         [
-            InlineKeyboardButton("Check Card", callback_data="check_prompt"),
-            InlineKeyboardButton("Stats", callback_data="show_stats"),
+            InlineKeyboardButton("🔍 فحص بطاقة", callback_data="check_prompt"),
+            InlineKeyboardButton("📊 الإحصائيات", callback_data="show_stats"),
+        ],
+        [
+            InlineKeyboardButton("❓ المساعدة", callback_data="show_help"),
         ],
     ]
 
@@ -176,40 +156,35 @@ async def cmd_start(update, context):
         reply_markup=InlineKeyboardMarkup(keyboard),
     )
 
+
 async def send_home(query, context):
-    """إرسال رسالة البداية من callback"""
+    """إرسال القائمة الرئيسية"""
     countries = get_available_countries()
     total_bins = get_total_bins()
 
     msg = ""
-    msg += "Welcome!\n\n"
-    msg += "I am a leaked card search bot\n"
-    msg += "VISA + MASTERCARD + Bank Cards\n\n"
-    msg += "Stats:\n"
-    msg += "- Total BINs: " + str(total_bins) + "\n"
-    msg += "- Countries: " + str(len(countries)) + "\n"
-    msg += "- Cards given: " + str(bot_stats["cards_given"]) + "\n\n"
-    msg += "Commands:\n"
-    msg += "/search - Random card\n"
-    msg += "/visa - VISA card\n"
-    msg += "/master - MASTERCARD card\n"
-    msg += "/find - Search by country\n"
-    msg += "/check [number] - Check card\n"
-    msg += "/stats - Statistics\n"
-    msg += "/help - Help\n"
+    msg += "🏠 **القائمة الرئيسية**\n\n"
+    msg += "📊 **إحصائيات:**\n"
+    msg += "• إجمالي BINs: " + str(total_bins) + "\n"
+    msg += "• الدول المتاحة: " + str(len(countries)) + "\n"
+    msg += "• البطاقات المقدمة: " + str(bot_stats["cards_given"]) + "\n\n"
+    msg += "🎯 **اختر من القائمة أدناه:**\n"
 
     keyboard = [
         [
-            InlineKeyboardButton("VISA", callback_data="search_visa"),
-            InlineKeyboardButton("MASTERCARD", callback_data="search_master"),
+            InlineKeyboardButton("💳 بطاقة VISA", callback_data="search_visa"),
+            InlineKeyboardButton("💳 بطاقة MASTERCARD", callback_data="search_master"),
         ],
         [
-            InlineKeyboardButton("Random", callback_data="search_random"),
-            InlineKeyboardButton("By Country", callback_data="show_countries"),
+            InlineKeyboardButton("🎲 بطاقة عشوائية", callback_data="search_random"),
+            InlineKeyboardButton("🌍 بحث حسب الدولة", callback_data="show_countries"),
         ],
         [
-            InlineKeyboardButton("Check Card", callback_data="check_prompt"),
-            InlineKeyboardButton("Stats", callback_data="show_stats"),
+            InlineKeyboardButton("🔍 فحص بطاقة", callback_data="check_prompt"),
+            InlineKeyboardButton("📊 الإحصائيات", callback_data="show_stats"),
+        ],
+        [
+            InlineKeyboardButton("❓ المساعدة", callback_data="show_help"),
         ],
     ]
 
@@ -219,13 +194,33 @@ async def send_home(query, context):
         reply_markup=InlineKeyboardMarkup(keyboard),
     )
 
+
+async def send_card_edit(query, card, label="عشوائية"):
+    """إرسال بطاقة مع أزرار"""
+    bot_stats["cards_given"] += 1
+    msg = format_card(card)
+
+    keyboard = [
+        [
+            InlineKeyboardButton("🔄 بطاقة أخرى", callback_data="search_random"),
+            InlineKeyboardButton("🏠 القائمة الرئيسية", callback_data="cmd_home"),
+        ],
+    ]
+
+    await query.edit_message_text(
+        msg,
+        parse_mode="Markdown",
+        reply_markup=InlineKeyboardMarkup(keyboard),
+    )
+
+
 async def cmd_search(update, context):
     """بحث عشوائي"""
     bot_stats["users"].add(update.effective_user.id)
 
     card = get_random_card()
     if not card:
-        await update.message.reply_text("No cards found")
+        await update.message.reply_text("❌ لم يتم العثور على بطاقات")
         return
 
     bot_stats["cards_given"] += 1
@@ -233,8 +228,8 @@ async def cmd_search(update, context):
 
     keyboard = [
         [
-            InlineKeyboardButton("Another Card", callback_data="search_random"),
-            InlineKeyboardButton("Home", callback_data="cmd_home"),
+            InlineKeyboardButton("🔄 بطاقة أخرى", callback_data="search_random"),
+            InlineKeyboardButton("🏠 القائمة الرئيسية", callback_data="cmd_home"),
         ],
     ]
 
@@ -243,6 +238,7 @@ async def cmd_search(update, context):
         parse_mode="Markdown",
         reply_markup=InlineKeyboardMarkup(keyboard),
     )
+
 
 async def cmd_visa(update, context):
     """بطاقة فيزا"""
@@ -250,7 +246,7 @@ async def cmd_visa(update, context):
 
     card = get_random_card(brand="VISA")
     if not card:
-        await update.message.reply_text("No VISA cards found")
+        await update.message.reply_text("❌ لم يتم العثور على بطاقات VISA")
         return
 
     bot_stats["cards_given"] += 1
@@ -258,8 +254,8 @@ async def cmd_visa(update, context):
 
     keyboard = [
         [
-            InlineKeyboardButton("Another VISA", callback_data="search_visa"),
-            InlineKeyboardButton("Home", callback_data="cmd_home"),
+            InlineKeyboardButton("🔄 بطاقة VISA أخرى", callback_data="search_visa"),
+            InlineKeyboardButton("🏠 القائمة الرئيسية", callback_data="cmd_home"),
         ],
     ]
 
@@ -268,6 +264,7 @@ async def cmd_visa(update, context):
         parse_mode="Markdown",
         reply_markup=InlineKeyboardMarkup(keyboard),
     )
+
 
 async def cmd_master(update, context):
     """بطاقة ماستركارد"""
@@ -275,7 +272,7 @@ async def cmd_master(update, context):
 
     card = get_random_card(brand="MASTERCARD")
     if not card:
-        await update.message.reply_text("No MASTERCARD cards found")
+        await update.message.reply_text("❌ لم يتم العثور على بطاقات MASTERCARD")
         return
 
     bot_stats["cards_given"] += 1
@@ -283,292 +280,5 @@ async def cmd_master(update, context):
 
     keyboard = [
         [
-            InlineKeyboardButton("Another MC", callback_data="search_master"),
-            InlineKeyboardButton("Home", callback_data="cmd_home"),
-        ],
-    ]
-
-    await update.message.reply_text(
-        msg,
-        parse_mode="Markdown",
-        reply_markup=InlineKeyboardMarkup(keyboard),
-    )
-
-async def cmd_find(update, context):
-    """بحث حسب الدولة"""
-    bot_stats["users"].add(update.effective_user.id)
-
-    countries = get_available_countries()
-    flags = {
-        "USA": "🇺🇸",
-        "UK": "🇬🇧",
-        "France": "🇫🇷",
-        "Germany": "🇩🇪",
-        "Egypt": "🇪🇬",
-        "Saudi": "🇸🇦",
-        "UAE": "🇦🇪",
-        "Canada": "🇨🇦",
-    }
-
-    msg = "Choose a country:"
-
-    buttons = []
-    row = []
-    for c in countries:
-        flag = flags.get(c, "🏳️")
-        btn = InlineKeyboardButton(flag + " " + c, callback_data="search_country_" + c)
-        row.append(btn)
-        if len(row) == 2:
-            buttons.append(row)
-            row = []
-    if row:
-        buttons.append(row)
-
-    buttons.append([InlineKeyboardButton("Home", callback_data="cmd_home")])
-
-    await update.message.reply_text(
-        msg,
-        reply_markup=InlineKeyboardMarkup(buttons),
-    )
-
-async def cmd_check(update, context):
-    """فحص بطاقة"""
-    bot_stats["users"].add(update.effective_user.id)
-
-    if not context.args:
-        await update.message.reply_text("Usage: /check 4111111111111111")
-        return
-
-    card_number = " ".join(context.args)
-    result = validate_card(card_number)
-    bot_stats["cards_checked"] += 1
-
-    msg = format_validation(result)
-    await update.message.reply_text(msg, parse_mode="Markdown")
-
-async def cmd_stats(update, context):
-    """الإحصائيات"""
-    bot_stats["users"].add(update.effective_user.id)
-
-    countries = get_available_countries()
-    total_bins = get_total_bins()
-    uptime = datetime.now() - bot_stats["start_time"]
-
-    msg = ""
-    msg += "Bot Statistics:\n\n"
-    msg += "Total BINs: " + str(total_bins) + "\n"
-    msg += "Countries: " + str(len(countries)) + "\n"
-    msg += "Cards given: " + str(bot_stats["cards_given"]) + "\n"
-    msg += "Cards checked: " + str(bot_stats["cards_checked"]) + "\n"
-    msg += "Users: " + str(len(bot_stats["users"])) + "\n"
-    msg += "Uptime: " + str(uptime) + "\n\n"
-    msg += "Countries:\n"
-    for c in countries:
-        msg += "- " + c + "\n"
-
-    await update.message.reply_text(msg)
-
-async def cmd_help(update, context):
-    """المساعدة"""
-    bot_stats["users"].add(update.effective_user.id)
-
-    msg = ""
-    msg += "Help:\n\n"
-    msg += "/search - Random card\n"
-    msg += "/visa - VISA card\n"
-    msg += "/master - MASTERCARD card\n"
-    msg += "/find - Search by country\n"
-    msg += "/check [number] - Check card\n"
-    msg += "/stats - Statistics\n"
-    msg += "/help - This help\n"
-
-    await update.message.reply_text(msg)
-
-# ═══════════════════════════════════════════════════════════════
-# 🔘 معالجة الأزرار
-# ═══════════════════════════════════════════════════════════════
-
-async def handle_button(update, context):
-    """معالجة الأزرار"""
-    query = update.callback_query
-    await query.answer()
-    data = query.data
-
-    if data == "cmd_home":
-        await send_home(query, context)
-        return
-
-    if data == "search_random":
-        card = get_random_card()
-        if card:
-            bot_stats["cards_given"] += 1
-            msg = format_card(card)
-            keyboard = [
-                [
-                    InlineKeyboardButton("Another", callback_data="search_random"),
-                    InlineKeyboardButton("Home", callback_data="cmd_home"),
-                ],
-            ]
-            await query.edit_message_text(msg, parse_mode="Markdown", reply_markup=InlineKeyboardMarkup(keyboard))
-        return
-
-    if data == "search_visa":
-        card = get_random_card(brand="VISA")
-        if card:
-            bot_stats["cards_given"] += 1
-            msg = format_card(card)
-            keyboard = [
-                [
-                    InlineKeyboardButton("Another VISA", callback_data="search_visa"),
-                    InlineKeyboardButton("Home", callback_data="cmd_home"),
-                ],
-            ]
-            await query.edit_message_text(msg, parse_mode="Markdown", reply_markup=InlineKeyboardMarkup(keyboard))
-        return
-
-    if data == "search_master":
-        card = get_random_card(brand="MASTERCARD")
-        if card:
-            bot_stats["cards_given"] += 1
-            msg = format_card(card)
-            keyboard = [
-                [
-                    InlineKeyboardButton("Another MC", callback_data="search_master"),
-                    InlineKeyboardButton("Home", callback_data="cmd_home"),
-                ],
-            ]
-            await query.edit_message_text(msg, parse_mode="Markdown", reply_markup=InlineKeyboardMarkup(keyboard))
-        return
-
-    if data.startswith("search_country_"):
-        country = data.replace("search_country_", "")
-        card = get_random_card(country=country)
-        if card:
-            bot_stats["cards_given"] += 1
-            msg = format_card(card)
-            keyboard = [
-                [
-                    InlineKeyboardButton("Another " + country, callback_data="search_country_" + country),
-                    InlineKeyboardButton("Countries", callback_data="show_countries"),
-                    InlineKeyboardButton("Home", callback_data="cmd_home"),
-                ],
-            ]
-            await query.edit_message_text(msg, parse_mode="Markdown", reply_markup=InlineKeyboardMarkup(keyboard))
-        return
-
-    if data == "show_countries":
-        countries = get_available_countries()
-        flags = {
-            "USA": "🇺🇸", "UK": "🇬🇧", "France": "🇫🇷", "Germany": "🇩🇪",
-            "Egypt": "🇪🇬", "Saudi": "🇸🇦", "UAE": "🇦🇪", "Canada": "🇨🇦",
-        }
-        msg = "Choose a country:"
-        buttons = []
-        row = []
-        for c in countries:
-            flag = flags.get(c, "🏳️")
-            btn = InlineKeyboardButton(flag + " " + c, callback_data="search_country_" + c)
-            row.append(btn)
-            if len(row) == 2:
-                buttons.append(row)
-                row = []
-        if row:
-            buttons.append(row)
-        buttons.append([InlineKeyboardButton("Home", callback_data="cmd_home")])
-        
-        await query.edit_message_text(msg, reply_markup=InlineKeyboardMarkup(buttons))
-        return
-
-    if data == "show_stats":
-        countries = get_available_countries()
-        total_bins = get_total_bins()
-        uptime = datetime.now() - bot_stats["start_time"]
-
-        msg = ""
-        msg += "Bot Statistics:\n\n"
-        msg += "Total BINs: " + str(total_bins) + "\n"
-        msg += "Countries: " + str(len(countries)) + "\n"
-        msg += "Cards given: " + str(bot_stats["cards_given"]) + "\n"
-        msg += "Cards checked: " + str(bot_stats["cards_checked"]) + "\n"
-        msg += "Users: " + str(len(bot_stats["users"])) + "\n"
-        msg += "Uptime: " + str(uptime) + "\n\n"
-        msg += "Countries:\n"
-        for c in countries:
-            msg += "- " + c + "\n"
-            
-        await query.edit_message_text(msg)
-        return
-
-    if data == "check_prompt":
-        await query.edit_message_text("Send me a card number:\nExample: /check 4111111111111111")
-        return
-
-# ═══════════════════════════════════════════════════════════════
-# 📩 معالجة الرسائل النصية
-# ═══════════════════════════════════════════════════════════════
-
-async def handle_message(update, context):
-    """معالجة الرسائل النصية"""
-    bot_stats["users"].add(update.effective_user.id)
-    text = update.message.text.strip()
-
-    if any(c.isdigit() for c in text) and len(text) >= 13:
-        card_number = text.replace(" ", "").replace("-", "")
-        result = validate_card(card_number)
-        bot_stats["cards_checked"] += 1
-        msg = format_validation(result)
-        await update.message.reply_text(msg, parse_mode="Markdown")
-    else:
-        await update.message.reply_text("Send a card number or use /help")
-
-# ═══════════════════════════════════════════════════════════════
-# 🚀 التشغيل
-# ═══════════════════════════════════════════════════════════════
-
-def main():
-    """تشغيل البوت"""
-    if not TOKEN:
-        logger.error("BOT_TOKEN not set!")
-        return
-
-    application = Application.builder().token(TOKEN).build()
-
-    # تسجيل المعالجات
-    application.add_handler(CommandHandler("start", cmd_start))
-    application.add_handler(CommandHandler("search", cmd_search))
-    application.add_handler(CommandHandler("visa", cmd_visa))
-    application.add_handler(CommandHandler("master", cmd_master))
-    application.add_handler(CommandHandler("find", cmd_find))
-    application.add_handler(CommandHandler("check", cmd_check))
-    application.add_handler(CommandHandler("stats", cmd_stats))
-    application.add_handler(CommandHandler("help", cmd_help))
-    application.add_handler(CallbackQueryHandler(handle_button))
-    application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
-
-    port = int(os.environ.get("PORT", 10000))
-
-    # تشغيل Flask في خيط منفصل
-    app = Flask(__name__)
-
-    @app.route('/')
-    def home():
-        return "Bot is running!"
-
-    @app.route('/health')
-    def health():
-        return {"status": "ok"}, 200
-
-    def run_flask():
-        app.run(host='0.0.0.0', port=port)
-
-    flask_thread = threading.Thread(target=run_flask, daemon=True)
-    flask_thread.start()
-
-    logger.info(f"🚀 Flask server started on port {port}")
-    logger.info("🤖 Starting Telegram bot polling...")
-
-    # تشغيل البوت
-    application.run_polling(drop_pending_updates=True)
-
-if __name__ == "__main__":
-    main()
+            InlineKeyboardButton("🔄 بطاقة MC أخرى", callback_data="search_master"),
+            InlineKeyboardButton("🏠 القائمة

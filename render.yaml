@@ -2,6 +2,7 @@ services:
   - type: web
     name: google-play-card-bot
     runtime: python
+    pythonVersion: "3.11.9"
     buildCommand: pip install -r requirements.txt
     startCommand: python google_play_bot.py
     envVars:

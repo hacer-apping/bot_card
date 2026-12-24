@@ -1,9 +1,12 @@
 services:
   - type: web
-    name: dep-dcmof23bc2fs73ee6480
-    env: python
+    name: google-play-card-bot
+    runtime: python
     buildCommand: pip install -r requirements.txt
     startCommand: python google_play_bot.py
     envVars:
-      - key: PYTHON_VERSION
-        value: 3.12.7
+      - key: BOT_TOKEN
+        sync: false
+      - key: ADMIN_ID
+        sync: false
+    plan: free

@@ -1,0 +1,1 @@
+worker: python google_play_bot.py

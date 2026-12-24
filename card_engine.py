@@ -121,35 +121,35 @@ LAST_NAMES = [
 USAGE_TIPS = {
     "USA": {
         "platforms": ["Google Play", "Amazon", "Netflix", "Spotify", "PayPal", "Apple ID"],
-        "tips": ["Use VPN USA", "Try small amount first", "Match billing address", "Do not reuse too much"],
+        "tips": ["استخدم VPN أمريكي", "جرب مبلغ صغير أولاً", "طابق عنوان الفواتير", "لا تستخدم كثيراً"],
     },
     "UK": {
         "platforms": ["Google Play", "Amazon UK", "Netflix", "Spotify"],
-        "tips": ["Use VPN UK", "Good for subscriptions", "Match UK address"],
+        "tips": ["استخدم VPN بريطاني", "جيدة للاشتراكات", "طابق عنوان بريطاني"],
     },
     "France": {
         "platforms": ["Google Play", "Amazon FR", "Cdiscount"],
-        "tips": ["Use VPN France", "Works for apps"],
+        "tips": ["استخدم VPN فرنسي", "تعمل للتطبيقات"],
     },
     "Germany": {
         "platforms": ["Google Play", "Amazon DE", "MediaMarkt"],
-        "tips": ["Use VPN Germany", "Good for subscriptions"],
+        "tips": ["استخدم VPN ألماني", "جيدة للاشتراكات"],
     },
     "Egypt": {
         "platforms": ["Google Play", "Amazon EG", "Noon"],
-        "tips": ["Use VPN", "Try small amount", "Works for subscriptions"],
+        "tips": ["استخدم VPN", "جرب مبلغ صغير", "تعمل للاشتراكات"],
     },
     "Saudi": {
         "platforms": ["Google Play", "Amazon SA", "Jarir", "Salla"],
-        "tips": ["Use VPN", "Good for digital purchases"],
+        "tips": ["استخدم VPN", "جيدة للمشتريات الرقمية"],
     },
     "UAE": {
         "platforms": ["Google Play", "Amazon AE", "Noon", "Careem"],
-        "tips": ["Use VPN UAE", "Works for deliveries and apps"],
+        "tips": ["استخدم VPN إماراتي", "تعمل للتوصيل والتطبيقات"],
     },
     "Canada": {
         "platforms": ["Google Play", "Amazon CA", "Canadian Tire"],
-        "tips": ["Use VPN Canada", "Good for subscriptions"],
+        "tips": ["استخدم VPN كندي", "جيدة للاشتراكات"],
     },
 }
 
@@ -202,7 +202,7 @@ def get_bin_info(bin_prefix):
             return list(matching.values())[0]
 
     brand = "VISA" if bin_prefix.startswith("4") else "MASTERCARD"
-    return {"brand": brand, "bank": "Unknown Bank", "country": "USA", "type": "Credit"}
+    return {"brand": brand, "bank": "غير معروف", "country": "USA", "type": "Credit"}
 
 
 def get_random_card(brand=None, country=None):
@@ -221,7 +221,7 @@ def get_random_card(brand=None, country=None):
 
     bin_key, info = random.choice(available_bins)
 
-    card_length = 16 if info["brand"] == "VISA" else 16
+    card_length = 16
     card_number = generate_luhn_number(bin_key, card_length)
 
     holder_name = random.choice(FIRST_NAMES) + " " + random.choice(LAST_NAMES)
@@ -312,5 +312,5 @@ def get_usage_tips(country):
         return USAGE_TIPS[country]
     return {
         "platforms": ["Google Play", "Amazon", "Netflix", "Spotify"],
-        "tips": ["Use appropriate VPN", "Try small amount first"],
+        "tips": ["استخدم VPN مناسب", "جرب مبلغ صغير أولاً"],
     }

@@ -1,1 +1,2 @@
-web: python google_play_bot.py
+python-telegram-bot>=21.0
+flask>=3.0.0
